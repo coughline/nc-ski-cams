@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NC Ski Cams – Slope Reports in One Place</title>
+<style>
+  :root{
+    --bg:#0f1b26; --card:#17283a; --card2:#1d3349; --text:#e8f0f7; --muted:#93a8bb;
+    --accent:#5fb4ff; --accent2:#2f7fc1; --nc:#3ecf8e; --wv:#f5b942;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+  header{padding:28px 20px 12px;text-align:center}
+  h1{margin:0 0 6px;font-size:clamp(1.6rem,4vw,2.4rem)}
+  header p{margin:0 auto;max-width:640px;color:var(--muted)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px 20px}
+  .toolbar button{background:var(--card);color:var(--text);border:1px solid #2a4560;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:.95rem}
+  .toolbar button.active{background:var(--accent2);border-color:var(--accent)}
+  .toolbar input{background:var(--card);color:var(--text);border:1px solid #2a4560;border-radius:999px;padding:8px 16px;min-width:200px}
+  main{max-width:1100px;margin:0 auto;padding:8px 16px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid #223a52;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .card h2{margin:0;font-size:1.15rem}
+  .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+  .badge{font-weight:600;border-radius:6px;padding:2px 8px;font-size:.75rem;color:#08131c}
+  .badge.NC{background:var(--nc)} .badge.WV{background:var(--wv)}
+  .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+  .links a,.links button{flex:1 1 auto;text-align:center;text-decoration:none;font-size:.9rem;padding:9px 12px;border-radius:9px;border:1px solid #2a4560;background:var(--card2);color:var(--text);cursor:pointer}
+  .links a.primary{background:var(--accent2);border-color:var(--accent)}
+  .links a:hover,.links button:hover{filter:brightness(1.15)}
+  .note{font-size:.8rem;color:var(--muted)}
+  section.aggr{max-width:1100px;margin:0 auto;padding:0 16px 40px}
+  section.aggr h3{margin:8px 0}
+  section.aggr .links a{flex:0 1 auto}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 20px 30px}
+  dialog{width:min(1000px,96vw);height:min(80vh,700px);padding:0;border:1px solid #2a4560;border-radius:12px;background:var(--card);color:var(--text)}
+  dialog::backdrop{background:rgba(0,0,0,.65)}
+  .dhead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:10px}
+  .dhead a{color:var(--accent)}
+  .dhead button{background:var(--card2);color:var(--text);border:1px solid #2a4560;border-radius:8px;padding:6px 12px;cursor:pointer}
+  dialog iframe{width:100%;height:calc(100% - 52px);border:0;background:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1>⛷️ NC Ski Cams</h1>
+  <p>Every North Carolina ski area (plus a couple nearby in West Virginia) with one-tap links to live webcams and conditions.</p>
+</header>
+
+<div class="toolbar">
+  <button class="active" data-filter="all">All</button>
+  <button data-filter="NC">North Carolina</button>
+  <button data-filter="WV">West Virginia</button>
+  <input id="q" type="search" placeholder="Search resorts…" aria-label="Search resorts">
+</div>
+
+<main id="grid"></main>
+
+<section class="aggr">
+  <h3>Multi-resort camera pages</h3>
+  <div class="links" id="aggr"></div>
+</section>
+
+<footer>
+  Unofficial fan project. Cameras and conditions belong to the resorts and their hosts, and are linked, not copied.
+  Some sites block embedding, so "Quick view" may fall back to opening a new tab.
+  If a link breaks, edit <code>RESORTS</code> in <code>index.html</code>.
+</footer>
+
+<dialog id="viewer">
+  <div class="dhead"><strong id="vtitle"></strong>
+    <span><a id="vopen" target="_blank" rel="noopener">Open in new tab ↗</a> <button id="vclose">Close</button></span>
+  </div>
+  <iframe id="vframe" title="Live cam" referrerpolicy="no-referrer" loading="lazy"></iframe>
+</dialog>
+
+<script>
+/* ---- EDIT HERE: one entry per resort ----
+   cams:  best page for live cams
+   site:  resort home page
+   snow:  conditions / snow report (optional)                                  */
+const RESORTS = [
+  {name:"Sugar Mountain",        state:"NC", area:"Banner Elk",    cams:"https://skisugar.com/cams/",                                       site:"https://skisugar.com/",                alt:"https://www.resortcams.com/webcams/sugar-ski/"},
+  {name:"Beech Mountain",        state:"NC", area:"Beech Mountain",cams:"https://www.beechmountainresort.com/mountain/webcams/",            site:"https://www.beechmountainresort.com/", alt:"https://www.resortcams.com/webcams/beech-mountain-summit/"},
+  {name:"Appalachian Ski Mtn",   state:"NC", area:"Blowing Rock",  cams:"https://appskimtn.com/live-cams",                                  site:"https://appskimtn.com/",               alt:"https://www.resortcams.com/webcams/app-ski-mtn-live/"},
+  {name:"Cataloochee",           state:"NC", area:"Maggie Valley", cams:"https://cataloochee.com/the-mountain/webcams/",                    site:"https://cataloochee.com/",             alt:"https://www.resortcams.com/webcams/cataloochee/"},
+  {name:"Hatley Pointe",         state:"NC", area:"Mars Hill",     cams:"https://hatleypointe.com/the-mountain/webcams/",                   site:"https://hatleypointe.com/",            alt:"https://www.resortcams.com/webcams/hatley-pointe-summit/"},
+  {name:"Hawksnest Snow Tubing", state:"NC", area:"Seven Devils",  cams:"https://www.hawksnesttubing.com/live-cam/",                        site:"https://www.hawksnesttubing.com/",     alt:"https://www.resortcams.com/webcams/hawksnest/"},
+  {name:"Winterplace",           state:"WV", area:"Ghent",         cams:"https://winterplace.com/mountain/resort-cam",                      site:"https://winterplace.com/",             alt:"https://www.resortcams.com/webcams/winterplace/"},
+  {name:"Snowshoe Mountain",     state:"WV", area:"Snowshoe",      cams:"https://www.snowshoemtn.com/media-room/snowshoe-village-live-cam", site:"https://www.snowshoemtn.com/",         alt:"https://www.resortcams.com/webcams/snowshoe-silver-creek/"}
+];
+const AGGREGATORS = [
+  {label:"OnTheSnow – NC cams",   url:"https://www.onthesnow.com/north-carolina/webcams"},
+  {label:"OpenSnow – NC cams",    url:"https://opensnow.com/explore/states/us-nc/all-cams"},
+  {label:"Resort Cams",           url:"https://www.resortcams.com/"},
+  {label:"Ski Southeast",         url:"https://www.skisoutheast.com/"}
+];
+
+const grid=document.getElementById('grid'), q=document.getElementById('q');
+let filter='all';
+
+function render(){
+  const term=q.value.trim().toLowerCase();
+  grid.innerHTML='';
+  RESORTS.filter(r=>(filter==='all'||r.state===filter)&&(r.name+' '+r.area).toLowerCase().includes(term))
+  .forEach(r=>{
+    const c=document.createElement('article'); c.className='card';
+    c.innerHTML=`
+      <h2>${r.name}</h2>
+      <div class="meta"><span class="badge ${r.state}">${r.state}</span><span>${r.area}</span></div>
+      ${r.note?`<div class="note">${r.note}</div>`:''}
+      <div class="links">
+        <a class="primary" href="${r.cams}" target="_blank" rel="noopener">Live cams ↗</a>
+        <button data-url="${r.cams}" data-title="${r.name}">Quick view</button>
+        ${r.alt?`<a href="${r.alt}" target="_blank" rel="noopener">Backup cam</a>`:''}
+        <a href="${r.site}" target="_blank" rel="noopener">Resort site</a>
+      </div>`;
+    grid.appendChild(c);
+  });
+  if(!grid.children.length) grid.innerHTML='<p style="grid-column:1/-1;text-align:center;color:var(--muted)">No resorts match.</p>';
+}
+
+document.querySelector('.toolbar').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-filter]'); if(!b) return;
+  document.querySelectorAll('.toolbar button').forEach(x=>x.classList.toggle('active',x===b));
+  filter=b.dataset.filter; render();
+});
+q.addEventListener('input',render);
+
+const dlg=document.getElementById('viewer'), frame=document.getElementById('vframe');
+grid.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-url]'); if(!b) return;
+  document.getElementById('vtitle').textContent=b.dataset.title;
+  document.getElementById('vopen').href=b.dataset.url;
+  frame.src=b.dataset.url; dlg.showModal();
+});
+document.getElementById('vclose').onclick=()=>dlg.close();
+dlg.addEventListener('close',()=>{frame.src='about:blank'});
+
+document.getElementById('aggr').innerHTML=AGGREGATORS.map(a=>`<a href="${a.url}" target="_blank" rel="noopener">${a.label} ↗</a>`).join('');
+render();
+</script>
+</body>
+</html>
