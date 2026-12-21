@@ -29,6 +29,13 @@
   .links a.primary{background:var(--accent2);border-color:var(--accent)}
   .links a:hover,.links button:hover{filter:brightness(1.15)}
   .note{font-size:.8rem;color:var(--muted)}
+  .cam{position:relative;aspect-ratio:16/9;margin:-16px -16px 0;border-radius:14px 14px 0 0;overflow:hidden;background:#0a131c}
+  .cam iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .cam .live{position:absolute;top:8px;right:8px;z-index:1;pointer-events:none;background:#d93a3a;color:#fff;font-size:.7rem;font-weight:700;letter-spacing:.05em;padding:2px 7px;border-radius:5px}
+  .cam.off{display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:var(--muted);text-decoration:none;font-size:.9rem;background:repeating-linear-gradient(135deg,#0d1822 0 12px,#101e2a 12px 24px)}
+  .cam.off strong{color:var(--accent)}
+  .cam.off:hover strong{text-decoration:underline}
+  .card[hidden]{display:none}
   section.aggr{max-width:1100px;margin:0 auto;padding:0 16px 40px}
   section.aggr h3{margin:8px 0}
   section.aggr .links a{flex:0 1 auto}
@@ -44,7 +51,7 @@
 <body>
 <header>
   <h1>⛷️ NC Ski Cams</h1>
-  <p>Every North Carolina ski area (plus a couple nearby in West Virginia) with one-tap links to live webcams and conditions.</p>
+  <p>Live webcams from every North Carolina ski area (plus a couple nearby in West Virginia), all on one page.</p>
 </header>
 
 <div class="toolbar">
@@ -62,33 +69,34 @@
 </section>
 
 <footer>
-  Unofficial fan project. Cameras and conditions belong to the resorts and their hosts, and are linked, not copied.
-  Some sites block embedding, so "Quick view" may fall back to opening a new tab.
-  If a link breaks, edit <code>RESORTS</code> in <code>index.html</code>.
+  Unofficial fan project. Cameras belong to the resorts and their hosts and are shown using Resort Cams' public embed players.
+  If a cam goes dark, use the "All … cams ↗" button for the resort's own page. To fix a feed, edit <code>RESORTS</code> in <code>index.html</code>.
 </footer>
 
 <dialog id="viewer">
   <div class="dhead"><strong id="vtitle"></strong>
     <span><a id="vopen" target="_blank" rel="noopener">Open in new tab ↗</a> <button id="vclose">Close</button></span>
   </div>
-  <iframe id="vframe" title="Live cam" referrerpolicy="no-referrer" loading="lazy"></iframe>
+  <iframe id="vframe" title="Live cam" allow="autoplay; fullscreen" allowfullscreen></iframe>
 </dialog>
 
 <script>
 /* ---- EDIT HERE: one entry per resort ----
-   cams:  best page for live cams
-   site:  resort home page
-   snow:  conditions / snow report (optional)                                  */
+   embed: Resort Cams slug; the card plays https://www.resortcams.com/webcams/<slug>/iframe/
+   cams:  resort's own webcam page (all its cameras)
+   site:  resort home page                                                    */
 const RESORTS = [
-  {name:"Sugar Mountain",        state:"NC", area:"Banner Elk",    cams:"https://skisugar.com/cams/",                                       site:"https://skisugar.com/",                alt:"https://www.resortcams.com/webcams/sugar-ski/"},
-  {name:"Beech Mountain",        state:"NC", area:"Beech Mountain",cams:"https://www.beechmountainresort.com/mountain/webcams/",            site:"https://www.beechmountainresort.com/", alt:"https://www.resortcams.com/webcams/beech-mountain-summit/"},
-  {name:"Appalachian Ski Mtn",   state:"NC", area:"Blowing Rock",  cams:"https://appskimtn.com/live-cams",                                  site:"https://appskimtn.com/",               alt:"https://www.resortcams.com/webcams/app-ski-mtn-live/"},
-  {name:"Cataloochee",           state:"NC", area:"Maggie Valley", cams:"https://cataloochee.com/the-mountain/webcams/",                    site:"https://cataloochee.com/",             alt:"https://www.resortcams.com/webcams/cataloochee/"},
-  {name:"Hatley Pointe",         state:"NC", area:"Mars Hill",     cams:"https://hatleypointe.com/the-mountain/webcams/",                   site:"https://hatleypointe.com/",            alt:"https://www.resortcams.com/webcams/hatley-pointe-summit/"},
-  {name:"Hawksnest Snow Tubing", state:"NC", area:"Seven Devils",  cams:"https://www.hawksnesttubing.com/live-cam/",                        site:"https://www.hawksnesttubing.com/",     alt:"https://www.resortcams.com/webcams/hawksnest/"},
-  {name:"Winterplace",           state:"WV", area:"Ghent",         cams:"https://winterplace.com/mountain/resort-cam",                      site:"https://winterplace.com/",             alt:"https://www.resortcams.com/webcams/winterplace/"},
-  {name:"Snowshoe Mountain",     state:"WV", area:"Snowshoe",      cams:"https://www.snowshoemtn.com/media-room/snowshoe-village-live-cam", site:"https://www.snowshoemtn.com/",         alt:"https://www.resortcams.com/webcams/snowshoe-silver-creek/"}
+  /* Sugar's feeds are domain-locked (Castr whitelist + X-Frame-Options), so they can't play here. */
+  {name:"Sugar Mountain",        state:"NC", area:"Banner Elk",    embed:null,                              cams:"https://skisugar.com/cams/",                                       site:"https://skisugar.com/"},
+  {name:"Beech Mountain",        state:"NC", area:"Beech Mountain",embed:"beech-mountain-summit",           cams:"https://www.beechmountainresort.com/mountain/webcams/",            site:"https://www.beechmountainresort.com/"},
+  {name:"Appalachian Ski Mtn",   state:"NC", area:"Blowing Rock",  embed:"app-ski-mtn-live",                cams:"https://appskimtn.com/live-cams",                                  site:"https://appskimtn.com/"},
+  {name:"Cataloochee",           state:"NC", area:"Maggie Valley", embed:"cataloochee",                     cams:"https://cataloochee.com/the-mountain/webcams/",                    site:"https://cataloochee.com/"},
+  {name:"Hatley Pointe",         state:"NC", area:"Mars Hill",     embed:"hatley-pointe-summit",            cams:"https://hatleypointe.com/the-mountain/webcams/",                   site:"https://hatleypointe.com/"},
+  {name:"Hawksnest Snow Tubing", state:"NC", area:"Seven Devils",  embed:"hawksnest",                       cams:"https://www.hawksnesttubing.com/live-cam/",                        site:"https://www.hawksnesttubing.com/"},
+  {name:"Winterplace",           state:"WV", area:"Ghent",         embed:"winterplace",                     cams:"https://winterplace.com/mountain/resort-cam",                      site:"https://winterplace.com/"},
+  {name:"Snowshoe Mountain",     state:"WV", area:"Snowshoe",      embed:"snowshoe-mountain-skidder-slope", cams:"https://www.snowshoemtn.com/media-room/snowshoe-village-live-cam", site:"https://www.snowshoemtn.com/"}
 ];
+const embedUrl=slug=>`https://www.resortcams.com/webcams/${slug}/iframe/`;
 const AGGREGATORS = [
   {label:"OnTheSnow – NC cams",   url:"https://www.onthesnow.com/north-carolina/webcams"},
   {label:"OpenSnow – NC cams",    url:"https://opensnow.com/explore/states/us-nc/all-cams"},
@@ -99,25 +107,37 @@ const AGGREGATORS = [
 const grid=document.getElementById('grid'), q=document.getElementById('q');
 let filter='all';
 
+/* Cards are built once; filtering only hides them, so live streams don't reload on every keystroke. */
+const empty=document.createElement('p');
+empty.style.cssText='grid-column:1/-1;text-align:center;color:var(--muted)';
+empty.textContent='No resorts match.';
+const cards=RESORTS.map(r=>{
+  const c=document.createElement('article'); c.className='card';
+  c.innerHTML=`
+    ${r.embed?`<div class="cam"><span class="live">LIVE</span>
+      <iframe src="${embedUrl(r.embed)}" title="${r.name} live cam" loading="lazy" allow="autoplay; fullscreen" allowfullscreen scrolling="no"></iframe></div>`
+    :`<a class="cam off" href="${r.cams}" target="_blank" rel="noopener"><span>📷 ${r.name} only allows its cams on its own site.<br><strong>Watch them there ↗</strong></span></a>`}
+    <h2>${r.name}</h2>
+    <div class="meta"><span class="badge ${r.state}">${r.state}</span><span>${r.area}</span></div>
+    ${r.note?`<div class="note">${r.note}</div>`:''}
+    <div class="links">
+      ${r.embed?`<button data-url="${embedUrl(r.embed)}" data-page="${r.cams}" data-title="${r.name}">Enlarge ⤢</button>`:''}
+      <a class="primary" href="${r.cams}" target="_blank" rel="noopener">All ${r.name.split(' ')[0]} cams ↗</a>
+      <a href="${r.site}" target="_blank" rel="noopener">Resort site</a>
+    </div>`;
+  grid.appendChild(c);
+  return {r,c};
+});
+grid.appendChild(empty);
+
 function render(){
   const term=q.value.trim().toLowerCase();
-  grid.innerHTML='';
-  RESORTS.filter(r=>(filter==='all'||r.state===filter)&&(r.name+' '+r.area).toLowerCase().includes(term))
-  .forEach(r=>{
-    const c=document.createElement('article'); c.className='card';
-    c.innerHTML=`
-      <h2>${r.name}</h2>
-      <div class="meta"><span class="badge ${r.state}">${r.state}</span><span>${r.area}</span></div>
-      ${r.note?`<div class="note">${r.note}</div>`:''}
-      <div class="links">
-        <a class="primary" href="${r.cams}" target="_blank" rel="noopener">Live cams ↗</a>
-        <button data-url="${r.cams}" data-title="${r.name}">Quick view</button>
-        ${r.alt?`<a href="${r.alt}" target="_blank" rel="noopener">Backup cam</a>`:''}
-        <a href="${r.site}" target="_blank" rel="noopener">Resort site</a>
-      </div>`;
-    grid.appendChild(c);
+  let shown=0;
+  cards.forEach(({r,c})=>{
+    const ok=(filter==='all'||r.state===filter)&&(r.name+' '+r.area).toLowerCase().includes(term);
+    c.hidden=!ok; if(ok) shown++;
   });
-  if(!grid.children.length) grid.innerHTML='<p style="grid-column:1/-1;text-align:center;color:var(--muted)">No resorts match.</p>';
+  empty.hidden=shown>0;
 }
 
 document.querySelector('.toolbar').addEventListener('click',e=>{
@@ -131,7 +151,7 @@ const dlg=document.getElementById('viewer'), frame=document.getElementById('vfra
 grid.addEventListener('click',e=>{
   const b=e.target.closest('button[data-url]'); if(!b) return;
   document.getElementById('vtitle').textContent=b.dataset.title;
-  document.getElementById('vopen').href=b.dataset.url;
+  document.getElementById('vopen').href=b.dataset.page;
   frame.src=b.dataset.url; dlg.showModal();
 });
 document.getElementById('vclose').onclick=()=>dlg.close();
