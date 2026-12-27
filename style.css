@@ -1,0 +1,97 @@
+/* Colors, type and spacing match the Terrain style guide in the portfolio site (src/styles/global.css). */
+@font-face { font-family: 'Familjen Grotesk'; font-weight: 400; font-display: swap; src: url(fonts/familjen-grotesk-400.woff2) format('woff2'); }
+@font-face { font-family: 'Familjen Grotesk'; font-weight: 500; font-display: swap; src: url(fonts/familjen-grotesk-500.woff2) format('woff2'); }
+@font-face { font-family: 'Familjen Grotesk'; font-weight: 700; font-display: swap; src: url(fonts/familjen-grotesk-700.woff2) format('woff2'); }
+:root {
+  color-scheme: light;
+  --deep: #0e4a5a; --ink: #12333c; --ink-soft: #33545c; --sand: #efd595; --ochre: #e2ab62; --rust: #a4523a; --white: #fff;
+  --gutter: max(16px, 5vw); --target: 44px; --radius: 4px;
+  --font: 'Familjen Grotesk', system-ui, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--white); color: var(--ink); font: 400 17px/1.5 var(--font); }
+h1, h2, h3, p, ul { margin: 0; }
+h1, h2, h3 { font-weight: 700; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 2.6vw, 36px); }
+h2 { font-size: clamp(24px, 2.2vw, 30px); }
+a { color: inherit; text-underline-offset: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.soft { color: var(--ink-soft); }
+
+nav, header { background: var(--deep); color: var(--white); padding-inline: var(--gutter); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 28px; }
+nav { padding-top: 12px; }
+header { padding-bottom: 16px; gap: 8px 28px; }
+nav :focus-visible, header :focus-visible { outline-color: var(--ochre); }
+nav a { display: inline-flex; align-items: center; min-height: var(--target); font-weight: 500; text-decoration: none; }
+nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+nav .home { font-size: 22px; font-weight: 700; }
+nav div { display: flex; gap: clamp(16px, 3vw, 28px); }
+
+.switch { display: flex; gap: 2px; }
+.switch button { min-height: var(--target); padding: 0 16px; border: 0; background: var(--ink); color: var(--white); font-weight: 500; }
+.switch button:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.switch button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+.switch button[aria-pressed=true] { background: var(--sand); color: var(--ink); font-weight: 700; }
+.button { justify-self: start; display: inline-flex; align-items: center; min-height: var(--target); padding: 0 18px; border: 0; border-radius: var(--radius); background: var(--deep); color: var(--white); font-weight: 700; text-decoration: none; }
+.button:hover { background: var(--ink); }
+
+/* Map view: fills the window, so scrolling over the map zooms it and never fights the page. */
+body.on-map { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+body.on-map main { flex: 1; display: flex; flex-direction: column; }
+main { min-height: 0; }
+#map-view { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 400px) 1fr; }
+#panel { overflow-y: auto; padding: 20px 20px 28px max(16px, min(5vw, 64px)); }
+#map-box { position: relative; background: var(--deep); }
+#map { position: absolute; inset: 0; font-family: var(--font); }
+#ground { position: absolute; top: 12px; left: 12px; }
+#map-note { position: absolute; left: 12px; top: 68px; max-width: calc(100% - 24px); padding: 8px 12px; border-radius: var(--radius); background: var(--white); }
+
+#key { position: absolute; left: 12px; bottom: 44px; padding: 10px 12px; border-radius: var(--radius); background: var(--white); font-size: 14px; line-height: 1.4; }
+#scale { margin-bottom: 6px; }
+#scale i { display: block; height: 10px; border-radius: 2px; background: linear-gradient(90deg, #2f8491 9%, #7fbdb4 9% 20%, #a9cdb2 20% 31%, #d3ddb0 31% 41%, #efd595 41% 52%, #e9c07b 52% 62%, #e2ab62 62% 72%, #c97a45 72% 82%, #a4523a 82% 91%, #f4ece6 91%); }
+#scale p { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+
+#list h2 { font-size: 20px; margin: 20px 0 4px; }
+#list h2:first-child { margin-top: 0; }
+#list ul { padding: 0; list-style: none; }
+#list button { width: calc(100% + 24px); margin-inline: -12px; padding: 9px 12px; border: 0; border-radius: var(--radius); background: none; text-align: left; line-height: 1.3; }
+#list button:hover { background: var(--sand); }
+#list strong { display: block; font-size: 18px; }
+
+#detail { display: grid; gap: 14px; }
+.back { justify-self: start; min-height: var(--target); padding: 0; border: 0; background: none; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.cam { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: var(--ink); color: var(--white); }
+.cam iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.cam.off { display: grid; align-content: center; padding: 20px; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.links a:not(.button) { display: inline-flex; align-items: center; min-height: var(--target); font-weight: 500; }
+
+.pin { padding: 0; border: 0; background: none; }
+.pin span { display: block; padding: 4px 9px; border-radius: var(--radius); background: var(--white); color: var(--ink); font: 700 15px/1.3 var(--font); white-space: nowrap; box-shadow: 0 3px 10px rgb(18 51 60 / .4); }
+.pin::after { content: ''; display: block; width: 2px; height: 26px; margin: 0 auto; background: var(--ink); }
+.pin:hover span, .pin[aria-current=true] span { background: var(--sand); }
+.maplibregl-ctrl-group { border-radius: var(--radius); }
+.maplibregl-ctrl-group button { width: 40px; height: 40px; }
+.maplibregl-ctrl-attrib { font: 400 12px/1.4 var(--font); }
+
+#cams-view { padding: 28px var(--gutter) 56px; max-width: 1500px; margin-inline: auto; }
+#wall h2 { margin: 0 0 16px; }
+#wall ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 32px 28px; padding: 0; margin-bottom: 48px; list-style: none; }
+#wall li { display: grid; align-content: start; gap: 8px; }
+#wall h3 { font-size: 22px; margin-top: 4px; }
+#more { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 8px 0 16px; }
+#more a { display: inline-flex; align-items: center; min-height: var(--target); font-weight: 500; }
+#cams-view > .soft { max-width: 60ch; }
+
+@media (max-width: 820px) {
+  nav { padding-top: 4px; }
+  header { padding-bottom: 12px; }
+  .switch button { padding: 0 12px; }
+  /* The map comes first on phones, with the resorts and cam under it. */
+  #map-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: 46% minmax(0, 1fr); }
+  #map-box { grid-row: 1; }
+  #panel { padding: 16px var(--gutter) 28px; }
+  #key { display: none; }
+}
