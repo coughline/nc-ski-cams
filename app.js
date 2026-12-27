@@ -1,5 +1,6 @@
 // The page: resort list, live cams and the switch between views. The 3D map itself is in map.js.
 import { RESORTS, STATES, MORE, embedUrl } from './resorts.js';
+import { weatherSlot, weatherNote, fillWeather } from './weather.js';
 
 const $ = id => document.getElementById(id);
 const feet = n => n.toLocaleString('en-US');
@@ -25,9 +26,11 @@ function showDetail(r) {
   $('detail').innerHTML = r ? `<button type="button" class="back">All resorts</button>
     <h2 tabindex="-1">${r.name}</h2>
     ${camHtml(r)}
+    ${weatherSlot(r)}
     <p>${r.area}, ${STATES[r.state]}. The slopes run from about ${feet(r.base)} to ${feet(r.top)} feet.</p>
     <button type="button" class="button" id="circle" ${map ? '' : 'hidden'}>Circle the mountain</button>
-    ${linksHtml(r)}` : '';
+    ${linksHtml(r)}
+    ${weatherNote}` : '';
   $('panel').scrollTop = 0;
 }
 
@@ -63,10 +66,11 @@ function route() {
   $('map-view').hidden = wall;
   $('cams-view').hidden = !wall;
   // The wall is built only while it is open, so its streams never run behind the map.
-  $('wall').innerHTML = wall ? byState(x => `<li>${camHtml(x, true)}<h3>${x.name}</h3><p class="soft">${x.area}</p>
-    <div class="links"><a href="#${x.id}">See it in 3D</a><a href="${x.cams}" target="_blank" rel="noopener">${x.embed ? 'All of its cams' : 'Watch live'}</a></div></li>`) : '';
+  $('wall').innerHTML = wall ? byState(x => `<li>${camHtml(x, true)}<h3>${x.name}</h3><p class="soft">${x.area}</p>${weatherSlot(x)}
+    <div class="links"><a href="#${x.id}">See it in 3D</a><a href="${x.cams}" target="_blank" rel="noopener">${x.embed ? 'All of its cams' : 'Watch live'}</a></div></li>`) + weatherNote : '';
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.view === 'cams') === wall));
   showDetail(wall ? null : r);
+  fillWeather();
   if (wall) map?.stop();
   else { startMap(); map?.show(r ?? null); }
   // Keep keyboard focus with the change, but leave it alone on first load.
