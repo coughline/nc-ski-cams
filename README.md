@@ -1,18 +1,41 @@
 # NC Ski Cams
 
-A single-page directory of live ski webcams for North Carolina resorts (plus Winterplace and Snowshoe in WV).
+Fly around North Carolina's ski mountains in 3D and see the slopes live. Covers every NC ski area, plus Winterplace and Snowshoe in West Virginia. The look matches the [portfolio site](https://portfolio-site.coughline.workers.dev/).
 
-Cameras are linked, not copied. Edit the `RESORTS` array at the top of the script in `index.html` to add or fix a resort.
+- **3D map:** pick a resort to fly to it, with its live cam beside the map.
+- **All cams:** every cam on one page.
+- A resort has its own address, such as `#beech`. The cam wall is `#cams`.
 
-## Deploy to GitHub Pages (PowerShell)
+Cameras are linked, not copied.
+
+## Run it on your computer
+
+There is nothing to install or build, but it needs a local web server. Opening `index.html` directly will not work.
 
 ```powershell
-cd nc-ski-cams
-git init -b main
-git add .
-git commit -m "Initial NC ski cams page"
-gh repo create nc-ski-cams --public --source . --push
-gh api -X POST repos/:owner/nc-ski-cams/pages -f "source[branch]=main" -f "source[path]=/"
+python -m http.server 8000
 ```
 
-The site will be live in a minute or two at `https://<your-username>.github.io/nc-ski-cams/`.
+Then open http://localhost:8000.
+
+## Where things are
+
+| File | What is in it |
+| --- | --- |
+| `resorts.js` | The resorts: cams, links and where the map flies. Edit this to add or fix one. |
+| `app.js` | The resort list, the cams and the switch between views. |
+| `map.js` | The 3D map: colors, layers and movement. |
+| `style.css` | The look, using the portfolio's colors and font. |
+| `data/slopes.json` | Ski runs and lifts, made by `tools/build-slopes.py`. |
+| `vendor/`, `fonts/` | Copies of MapLibre GL JS 6.23.1 and Familjen Grotesk. |
+
+## Data
+
+- Runs and lifts: Overture Maps, December 2026 release, © OpenStreetMap contributors, Overture Maps Foundation.
+- Elevation: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), mostly USGS data here.
+- Aerial photos: USDA and USGS The National Map. They are not live, and show the slopes in summer.
+- Live cams: Resort Cams' public players.
+
+## Publishing
+
+GitHub Pages serves the `main` branch at https://coughline.github.io/nc-ski-cams/.
