@@ -46,13 +46,18 @@ main { min-height: 0; }
 #panel { overflow-y: auto; padding: 20px 20px 28px max(16px, min(5vw, 64px)); }
 #map-box { position: relative; background: var(--deep); }
 #map { position: absolute; inset: 0; font-family: var(--font); }
-#ground { position: absolute; top: 12px; left: 12px; }
+#tools { position: absolute; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 8px; max-width: calc(100% - 66px); }
+.switch button:only-child { border-radius: var(--radius); }
 #map-note { position: absolute; left: 12px; top: 68px; max-width: calc(100% - 24px); padding: 8px 12px; border-radius: var(--radius); background: var(--white); }
 
 #key { position: absolute; left: 12px; bottom: 44px; padding: 10px 12px; border-radius: var(--radius); background: var(--white); font-size: 14px; line-height: 1.4; }
 #scale { margin-bottom: 6px; }
 #scale i { display: block; height: 10px; border-radius: 2px; background: linear-gradient(90deg, #2f8491 9%, #7fbdb4 9% 20%, #a9cdb2 20% 31%, #d3ddb0 31% 41%, #efd595 41% 52%, #e9c07b 52% 62%, #e2ab62 62% 72%, #c97a45 72% 82%, #a4523a 82% 91%, #f4ece6 91%); }
 #scale p { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+
+#road-key i { display: inline-block; width: 20px; height: 6px; margin-right: 5px; border: 1px solid #5b3a29; border-radius: 3px; vertical-align: 2px; }
+#road-key .highway { background: #f4b63f; }
+#road-key .main { background: #fff1cf; margin-left: 8px; }
 
 #list h2 { font-size: 20px; margin: 20px 0 4px; }
 #list h2:first-child { margin-top: 0; }
