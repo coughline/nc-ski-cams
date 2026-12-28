@@ -46,7 +46,7 @@ async function startMap() {
     const { createMap } = await import('./map.js');
     const start = () => RESORTS.find(x => x.id === location.hash.slice(1)) ?? null;
     map = await createMap({ start: start(), onPick: id => { location.hash = id; }, onCircle: circling, onDrawn: () => { $('map-note').hidden = true; } });
-    $('ground').hidden = $('key').hidden = false;
+    $('tools').hidden = $('key').hidden = false;
     if ($('circle')) $('circle').hidden = false;
     map.show(start());
   } catch (error) {
@@ -85,7 +85,12 @@ document.addEventListener('click', e => {
   else if (b.dataset.view) location.hash = b.dataset.view === 'cams' ? 'cams' : 'map';
   else if (b.classList.contains('back')) location.hash = 'map';
   else if (b.id === 'circle') map.circle();
-  else if (b.dataset.ground) {
+  else if (b.id === 'roads') {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    map.roads(on);
+    b.setAttribute('aria-pressed', on);
+    $('road-key').hidden = !on;
+  } else if (b.dataset.ground) {
     map.ground(b.dataset.ground);
     $('scale').hidden = b.dataset.ground === 'photo';
     document.querySelectorAll('[data-ground]').forEach(x => x.setAttribute('aria-pressed', x === b));

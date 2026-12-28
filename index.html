@@ -35,13 +35,16 @@
     </section>
     <section id="map-box" aria-label="3D map">
       <div id="map"></div>
-      <div class="switch" id="ground" role="group" aria-label="Map style" hidden>
-        <button type="button" data-ground="paper" aria-pressed="true">Elevation</button>
-        <button type="button" data-ground="photo" aria-pressed="false">Aerial photo</button>
+      <div id="tools" hidden>
+        <div class="switch" role="group" aria-label="Map style">
+          <button type="button" data-ground="paper" aria-pressed="true">Elevation</button>
+          <button type="button" data-ground="photo" aria-pressed="false">Aerial photo</button>
+        </div>
+        <div class="switch"><button type="button" id="roads" aria-pressed="true">Roads</button></div>
       </div>
       <div id="key" hidden>
         <div id="scale"><i></i><p><span>1,500 ft</span><span>3,600</span><span>5,600</span></p></div>
-        <p>White: ski runs. Dark lines: lifts.<br>Heights are drawn 1.4 times taller than life.</p>
+        <p>White: ski runs. Dark lines: lifts.<br><span id="road-key"><i class="highway"></i>Highway <i class="main"></i>Other roads<br></span>Heights are drawn 1.4 times taller than life.</p>
       </div>
       <p id="map-note" role="status">Loading the mountains…</p>
     </section>

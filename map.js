@@ -1,6 +1,7 @@
 // The 3D map: real elevation, colored in bands like the paper relief on the portfolio's front page.
 import * as maplibregl from './vendor/maplibre-gl.mjs';
 import { RESORTS } from './resorts.js';
+import { CREDIT, roadSources, roadLines, roadLabels, drawSigns, watchRoads } from './roads.js';
 
 const INK = '#12333c', WHITE = '#ffffff';
 // Each color starts at this height in meters and runs flat to the next, which gives the cut-paper steps.
@@ -37,7 +38,8 @@ const style = {
       tiles: ['https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}'],
       attribution: 'Photo: USDA, USGS The National Map',
     },
-    slopes: { type: 'geojson', data: new URL('data/slopes.json', import.meta.url).href, attribution: 'Runs and lifts: © OpenStreetMap contributors, Overture Maps Foundation' },
+    slopes: { type: 'geojson', data: new URL('data/slopes.json', import.meta.url).href, attribution: CREDIT },
+    ...roadSources,
     landmarks: { type: 'geojson', data: { type: 'FeatureCollection', features: LANDMARKS.map(([name, x, y, peak]) => ({ type: 'Feature', properties: { name, peak: !!peak }, geometry: { type: 'Point', coordinates: [x, y] } })) } },
   },
   sky: { 'sky-color': '#0e4a5a', 'horizon-color': '#7fbdb4', 'fog-color': '#7fbdb4', 'fog-ground-blend': 0.75, 'horizon-fog-blend': 0.6, 'sky-horizon-blend': 0.7 },
@@ -47,9 +49,11 @@ const style = {
     { id: 'paper', type: 'color-relief', source: 'height', paint: { 'color-relief-color': bands } },
     { id: 'photo', type: 'raster', source: 'photo', layout: { visibility: 'none' } },
     { id: 'shade', type: 'hillshade', source: 'height', paint: { 'hillshade-shadow-color': INK, 'hillshade-highlight-color': WHITE, 'hillshade-accent-color': INK, 'hillshade-exaggeration': 0.45, 'hillshade-illumination-anchor': 'map' } },
+    ...roadLines,
     { id: 'runs', type: 'fill', source: 'slopes', minzoom: 10, filter: ['all', isArea, ['!', isLift]], paint: { 'fill-color': WHITE, 'fill-opacity': 0.92 } },
     line('run-lines', ['all', ['!', isArea], ['!', isLift]], { 'line-color': WHITE, 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 11, 1, 16, 8] }, { minzoom: 10 }),
     line('lifts', isLift, { 'line-color': INK, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 1, 16, 4] }, { minzoom: 11 }),
+    ...roadLabels,
     {
       id: 'run-names', type: 'symbol', source: 'slopes', minzoom: 14.3, filter: ['all', ['!', isArea], ['!', isLift], ['has', 'name']],
       layout: { 'symbol-placement': 'line-center', 'text-rotation-alignment': 'viewport', 'text-pitch-alignment': 'viewport', 'text-padding': 6, 'text-field': ['get', 'name'], 'text-font': ['Familjen Grotesk'], 'text-size': 13 },
@@ -72,6 +76,8 @@ export async function createMap({ start, onPick, onCircle, onDrawn }) {
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
 
+  drawSigns(map);
+
   const pins = Object.fromEntries(RESORTS.map(r => {
     const el = document.createElement('button');
     el.type = 'button';
@@ -84,6 +90,7 @@ export async function createMap({ start, onPick, onCircle, onDrawn }) {
 
   map.once('load', onDrawn);
   await map.once('style.load');
+  const roads = watchRoads(map);
 
   let turning = 0;
   const stop = () => {
@@ -109,7 +116,7 @@ export async function createMap({ start, onPick, onCircle, onDrawn }) {
 
   let shown = start;
   return {
-    stop, circle,
+    stop, circle, roads: roads.show,
     show(r) {
       stop();
       map.resize();
@@ -120,6 +127,7 @@ export async function createMap({ start, onPick, onCircle, onDrawn }) {
     },
     ground(kind) {
       const photo = kind === 'photo';
+      roads.onPhoto(photo);
       map.setLayoutProperty('photo', 'visibility', photo ? 'visible' : 'none');
       map.setLayoutProperty('paper', 'visibility', photo ? 'none' : 'visible');
       map.setPaintProperty('shade', 'hillshade-exaggeration', photo ? 0.15 : 0.45);

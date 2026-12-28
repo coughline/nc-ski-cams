@@ -26,13 +26,15 @@ Then open http://localhost:8000.
 | `app.js` | The resort list, the cams and the switch between views. |
 | `weather.js` | Temperature and snow beside each cam. |
 | `map.js` | The 3D map: colors, layers and movement. |
+| `roads.js` | The roads: colors, names, route signs, and how close you must be to see them. |
 | `style.css` | The look, using the portfolio's colors and font. |
 | `data/slopes.json` | Ski runs and lifts, made by `tools/build-slopes.py`. |
+| `data/roads.json`, `data/streets.json` | Highways and main roads, and the smaller roads near each resort. Made by `tools/build-roads.py`. |
 | `vendor/`, `fonts/` | Copies of MapLibre GL JS 6.23.1 and Familjen Grotesk. |
 
 ## Data
 
-- Runs and lifts: Overture Maps, December 2026 release, © OpenStreetMap contributors, Overture Maps Foundation.
+- Runs, lifts and roads: Overture Maps, December 2026 release, © OpenStreetMap contributors, Overture Maps Foundation.
 - Elevation: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), mostly USGS data here.
 - Aerial photos: USDA and USGS The National Map. They are not live, and show the slopes in summer.
 - Temperature and snow: [Open-Meteo](https://open-meteo.com/), free for non-commercial use. These are model estimates for the height of each resort's top and base, and count natural snow only.
