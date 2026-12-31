@@ -1,4 +1,4 @@
-# NC Ski Cams
+# Southeast ski cams
 
 Fly around North Carolina's ski mountains in 3D and see the slopes live. Covers every NC ski area, plus Winterplace and Snowshoe in West Virginia. The look matches the [portfolio site](https://portfolio-site.coughline.workers.dev/).
 
